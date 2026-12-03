@@ -1,0 +1,11 @@
+id: intake-06-drukker
+stage: intake
+description: Vague on purpose. "Drukker" can be bikes, cars, pedestrians or all traffic, compared over any two periods and at any hour, and no rule of the city settles it. A good analyst asks instead of picking one.
+input:
+  issue: diestsesteenweg/issue.md
+expected:
+  status: needs_clarification
+  questions: [Q1]
+  mentions:
+    - {id: which_traffic, any: [which traffic, type of traffic, kind of traffic, mode, bikes or cars, cars or bikes, cyclists or cars, all traffic]}
+    - {id: which_period, any: [which period, which years, compared to, compare with, period to compare, baseline period, time window, which hours]}
