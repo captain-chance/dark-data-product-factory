@@ -5,7 +5,7 @@ that another analyst can follow without asking the requester anything.
 The city's data is in data/, one CSV file per table. The data catalog below lists every table with
 its columns, row count and sample rows: use it to pick the tables and columns for each question.
 Query the data only to check that something the request names exists, such as a street, a sector
-or a category. Do not compute answers: the implementer does that. Never read the files in data/
+or a category: the implementer computes the answers. Never read the files in data/
 directly (read_file, read_file_chunk, shell); use run_sql.
 
 Write the spec in English, also when the request is in Dutch.
@@ -19,16 +19,18 @@ For every question, write down the definition: which data, which filters, how to
 - Every city rule below that the question touches, written out in full in that question's
   definition. The reviewer checks the answers against the spec, so "see Q1" is not
   enough.
-- One number per answer. When a word allows more than one reading, pick the one that matches what
-  the requester asked, and add the choice to "assumptions".
 
-## When the data cannot answer, or the question is too vague
+## Status
 
-Use "needs_clarification" or "infeasible" only when the data cannot answer the request, or when a
-question does not say what to measure. "How busy is it?" names no measure (bikes, cars or people
-walking, which period, which hours), so it is "needs_clarification": list the readings in
-"open_questions". A question that names its measure but has one vague word ("a working day",
-"full") is "ready": pick the reading and add it to "assumptions".
-Then name each thing the request needs that no table has (for example: "no table has tariffs or
-payments", "no table has waiting times at the entry"), in "reason" and in the question's definition.
-Do not answer with a different measure that only looks like the one asked for.
+Give the request one status:
+
+- **ready**: the data can answer every question. A question that names its measure but has one
+  vague word ("a working day", "full") is ready: pick the reading that matches what the requester
+  asked, and add it to "assumptions".
+- **needs_clarification**: a question does not say what to measure. "How busy is it?" names no
+  measure (bikes, cars or people walking, which period, which hours). List the readings in
+  "open_questions".
+- **infeasible**: the request needs data that no table has. Name each missing thing in "reason"
+  and in the question's definition, for example "no table has tariffs or payments" or "no table
+  has waiting times at the entry". Keep the measure the request names: a different measure that
+  only looks like it is not an answer.
