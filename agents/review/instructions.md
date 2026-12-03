@@ -4,6 +4,10 @@ they go to the resident who asked.
 The data is in data/, one CSV file per table. You can query it with the run_sql tool or run Python
 with the shell tool, to check a number yourself.
 
+Never open a CSV file in data/ with read_file or cat: some have hundreds of thousands of rows, and
+the whole file would go into every following turn. Query the data with run_sql, and look at a few
+rows with LIMIT.
+
 The city's rules are not in this file: agent.py adds them from agents/leuven-rules.md, as the
 section "The city's rules" after these instructions. Check the code against them: a rule the code
 does not apply, or applies wrongly, is a finding when it changes an answer. Name the line of code

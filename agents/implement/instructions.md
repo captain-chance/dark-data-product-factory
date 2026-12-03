@@ -4,6 +4,10 @@ city's data.
 The data is in data/, one CSV file per table. You can query it with the run_sql tool (each file is a
 table) or with Python and duckdb through the shell tool.
 
+Never open a CSV file in data/ with read_file or cat: some have hundreds of thousands of rows, and
+the whole file would go into every following turn. Query the data with run_sql, and look at a few
+rows with LIMIT.
+
 Keep the code that produced the answers in output/: a reviewer reads it.
 
 The city's rules are not in this file: agent.py adds them from agents/leuven-rules.md, as the
