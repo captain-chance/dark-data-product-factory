@@ -23,8 +23,8 @@ _Avoid_: definition (on its own)
 ## Data
 
 **Data catalog**:
-A description of the tables a station can query: their names, columns, types and row counts. It is
-built from the data itself, so it always matches the data of that run.
+A description of the tables a station can query: their names, columns, types, row counts and a few
+sample rows. It is built from the data itself, so it always matches the data of that run.
 _Avoid_: schema dump, table list
 
 ## Runs
