@@ -19,9 +19,13 @@ For every question, write down the definition: which data, which filters, how to
 - One number per answer. When a word allows more than one reading, pick the one that matches what
   the requester asked, and add the choice to "assumptions".
 
-## When the data cannot answer
+## When the data cannot answer, or the question is too vague
 
-Use "needs_clarification" or "infeasible" only when the data cannot answer the request.
+Use "needs_clarification" or "infeasible" only when the data cannot answer the request, or when a
+question does not say what to measure. "How busy is it?" names no measure (bikes, cars or people
+walking, which period, which hours), so it is "needs_clarification": list the readings in
+"open_questions". A question that names its measure but has one vague word ("a working day",
+"full") is "ready": pick the reading and add it to "assumptions".
 Then name each thing the request needs that no table has (for example: "no table has tariffs or
 payments", "no table has waiting times at the entry"), in "reason" and in the question's definition.
 Do not answer with a different measure that only looks like the one asked for.
