@@ -35,9 +35,11 @@ def catalog(workspace) -> str:
     for (table,) in con.execute("select table_name from information_schema.tables order by 1").fetchall():
         cols = con.execute(f'describe "{table}"').fetchall()
         rows = con.execute(f'select count(*) from "{table}"').fetchone()[0]
-        sample = con.execute(f'select * from "{table}" limit 3').fetchall()
-        parts.append("\n".join([f"### {table} ({rows} rows)", ", ".join(f"{c[0]} {c[1]}" for c in cols),
-                                *(",".join("" if v is None else str(v) for v in r) for r in sample)]))
+        # a fixed random sample: the first rows are often edge cases (night hours with 0 counts)
+        sample = con.execute(f'select * from "{table}" using sample reservoir(3 rows) repeatable (1)').fetchall()
+        parts.append("\n".join([f"### {table} ({rows} rows)", ", ".join(f'"{c[0]}" {c[1]}' for c in cols),
+                                "Sample rows:", " | ".join(c[0] for c in cols),  # ' | ' as run_sql: values hold commas
+                                *(" | ".join(map(str, r)) for r in sample)]))
     return "\n\n".join(parts)
 
 

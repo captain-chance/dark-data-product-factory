@@ -16,8 +16,16 @@ def test_catalog_lists_tables_columns_rows_and_samples(tmp_path):
     (tmp_path / "data" / "parkings.csv").write_text("parking_id,naam\n1,Ladeuze\n2,Bruul\n3,Kessel-Lo\n4,Heilig Hart\n")
     out = _intake().catalog(tmp_path)
     assert "parkings (4 rows)" in out
-    assert "parking_id" in out and "naam" in out
-    assert "Ladeuze" in out and "Kessel-Lo" in out and "Heilig Hart" not in out  # 3 sample rows
+    assert '"parking_id" BIGINT' in out and '"naam" VARCHAR' in out
+    assert sum(n in out for n in ["Ladeuze", "Bruul", "Kessel-Lo", "Heilig Hart"]) == 3  # 3 sample rows
+
+
+def test_catalog_keeps_values_with_commas_in_one_column(tmp_path):
+    (tmp_path / "data").mkdir()
+    (tmp_path / "data" / "bevolking.csv").write_text('CD_SECTOR,OPPERVLAKKTE IN HM²\n24062A00-,"10,79"\n')
+    out = _intake().catalog(tmp_path)
+    assert '"OPPERVLAKKTE IN HM²" VARCHAR' in out
+    assert "24062A00- | 10,79" in out
 
 
 def test_build_puts_request_and_catalog_in_instructions(monkeypatch, tmp_path):
