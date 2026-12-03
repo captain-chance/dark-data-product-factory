@@ -1,0 +1,17 @@
+{
+  "status": "ready",
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Hoeveel auto's per huishouden zijn er gemiddeld in de sectoren binnen de ring van Leuven, en hoeveel in de sectoren buiten de ring?",
+      "answer_format": "map zone -> cars per household",
+      "definition": "Use auto_huishoudens_2025 (one row per sector, ms_tot_hh = households, ms_tot_cars = cars). Exclude sectors ending in ZZZZ (not locatable). The ring road (de ring / de vesten) encloses the historic city center. Sectors inside the ring are estimated as: 24062A00K (Leuven Centrum), 24062A01K (Vismarkt), 24062A02- (Leuven Stadspark), 24062A03K (Pater Damiaanplein), 24062A04K (Hertogensite), 24062A10K (Diestsestraat), 24062A20K (Bondgenotenlaan), 24062A22K (Maria-Theresiastraat), 24062A23K (Ladeuzeplein), 24062A30K (Boven Tiensestraat), 24062A31K (Blijde-Inkomststraat), 24062A34- (Centrale Gevangenis), 24062A35K (Vesalius), 24062A36K (Parkstraat), 24062A40K (Sint-Kwintens), 24062A43K (Groot Begijnhof), 24062A44- (Redingen), 24062A50- (Sint-Jacobsplein). All other sectors are outside the ring. Cars per household = SUM(ms_tot_cars) / SUM(ms_tot_hh) per zone."
+    }
+  ],
+  "assumptions": [
+    "The ring road boundary is estimated by selecting 18 statistical sectors that fall within the vesten (Martelarenlaan, Diestsevest, Tiensevest, western Dijle side). No geographic boundary file is available in the data, so this is an approximation.",
+    "Using the 2025 data (most recent year available)."
+  ],
+  "open_questions": [],
+  "reason": ""
+}
