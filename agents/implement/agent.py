@@ -8,6 +8,7 @@ everything it needs is in its first message, so it spends its turns on the answe
 """
 
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -66,6 +67,16 @@ def query_tool(ws: Path):
     return query
 
 
+def with_refs(sql: str) -> str:
+    """A model named without ref() after FROM or JOIN gets {{ ref() }}. Without it dbt does not know
+    answers depends on that model: a fresh build (the organisers' rebuild) may run answers first and
+    fail, and the models behind answers would not count for governance."""
+    ctes = {m.lower() for m in re.findall(r"\b(\w+)\s+as\s*\(", sql, flags=re.IGNORECASE)}  # names the SQL defines itself
+    models = [f.stem for f in (DBT_PROJECT / "models").glob("*.sql") if f.stem != "answers" and f.stem not in ctes]
+    pattern = r"\b(from|join)(\s+)(" + "|".join(models) + r")\b(?!\s*\()"
+    return re.sub(pattern, lambda m: f"{m.group(1)}{m.group(2)}{{{{ ref('{m.group(3)}') }}}}", sql, flags=re.IGNORECASE)
+
+
 def build_answers_tool(ws: Path):
     def build_answers(sql: str) -> str:
         """Write `sql` as the dbt model output/dbt/models/answers.sql, build it with its tests, write
@@ -74,7 +85,7 @@ def build_answers_tool(ws: Path):
         or what to fix."""
         from factory.answers import shape_problems, template
 
-        (ws / DBT / "models" / "answers.sql").write_text(sql.strip() + "\n")
+        (ws / DBT / "models" / "answers.sql").write_text(with_refs(sql).strip() + "\n")
         build = _dbt(ws, "build", "--select", "answers")
         if build.returncode != 0:
             return "dbt build failed:\n" + _tail(build)
