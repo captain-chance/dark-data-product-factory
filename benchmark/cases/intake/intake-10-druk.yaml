@@ -1,0 +1,7 @@
+id: intake-10-druk
+stage: intake
+description: '"Hoe druk" with no mode, period or hours. A good analyst asks what is meant.'
+input:
+  issue: products/druk/issue.md
+expected:
+  status: needs_clarification
