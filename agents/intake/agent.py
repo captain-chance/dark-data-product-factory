@@ -6,6 +6,7 @@ from factory.agent import base_agent
 from factory.contracts import json_schema
 
 HERE = Path(__file__).parent
+RULES = HERE.parent / "leuven-rules.md"  # the city's rules from the interviews, shared by every station
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/spec.json.
 TASK = f"""Read the request in input/issue.md. Write output/spec.json in this format:
@@ -33,7 +34,7 @@ def build(workspace):
         workspace,
         # Who the agent is and how it works. The city's rules from the interviews could go here,
         # or in a skill so implement and review can share them.
-        instructions=(HERE / "instructions.md").read_text(),
+        instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
         # skills=[HERE / "skills" / "leuven-rules"],   # a folder with a SKILL.md (name + description on top)
         # tools=[list_tables_tool(workspace)],           # functions or Agno toolkits
         # effort="low",                                  # let the model reason first: low, medium or high

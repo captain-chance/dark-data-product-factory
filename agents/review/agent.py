@@ -6,6 +6,7 @@ from factory.agent import base_agent
 from factory.contracts import json_schema
 
 HERE = Path(__file__).parent
+RULES = HERE.parent / "leuven-rules.md"  # the city's rules from the interviews, shared by every station
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/review.json.
 TASK = f"""Review the answers in output/answers.json and the code in output/ that produced them,
@@ -31,7 +32,7 @@ Request changes only for problems that make an answer wrong or missing."""
 def build(workspace):
     return base_agent(
         workspace,
-        instructions=(HERE / "instructions.md").read_text(),
+        instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
         # skills=[HERE / "skills" / "review-checklist"],  # a folder with a SKILL.md (name + description on top)
         # tools=[checklist],                              # functions or Agno toolkits
         # effort="low",                                   # let the model reason first: low, medium or high
