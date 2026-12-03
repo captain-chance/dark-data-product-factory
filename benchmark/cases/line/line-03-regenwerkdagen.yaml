@@ -1,0 +1,8 @@
+id: line-03-regenwerkdagen
+stage: line
+question: Ik fiets elke werkdag naar mijn werk in Leuven. Op hoeveel werkdagen in 2025 regende het?
+answer: 71 working days. A rainy day has at least 1 mm (more than 0 mm gives 134), and a working day is Monday to Friday without the 2025 public holidays (with the holidays in, 73).
+tags: [weather, working-day]
+grading:
+  type: number
+  value: 71
