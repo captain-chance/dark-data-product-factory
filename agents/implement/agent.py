@@ -13,12 +13,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-import yaml
 from agno.agent import Agent
 
 from factory import llm
 
 HERE = Path(__file__).parent
+sys.path.insert(0, str(HERE.parent))
+from leuven_catalog import catalog  # noqa: E402 - agents/ is not a package
+
 DBT_PROJECT = HERE.parent / "dbt"        # the city's definitions as tested dbt models
 DBT = Path("output") / "dbt"             # where the line delivers it, relative to the workspace
 
@@ -42,21 +44,6 @@ def prepare(ws: Path) -> None:
     if not (ws / DBT / "dbt_project.yml").is_file():
         shutil.copytree(DBT_PROJECT, ws / DBT, ignore=shutil.ignore_patterns("target", "logs", "*.duckdb*"))
         _dbt(ws, "build", "--quiet")
-
-
-def catalog(ws: Path) -> str:
-    """The models (description and columns, from schema.yml) and the raw tables (their header line)."""
-    models = yaml.safe_load((DBT_PROJECT / "models" / "schema.yml").read_text())["models"]
-    lines = []
-    for m in models:
-        if m["name"] == "answers":
-            continue
-        lines.append(f"### {m['name']}\n{' '.join(m['description'].split())}")
-        lines.append("Columns: " + "; ".join(f"{c['name']} ({c['description']})" for c in m["columns"]))
-    lines.append("### Raw tables, only for what no model has: read_csv_auto('data/<table>.csv')")
-    for f in sorted((ws / "data").glob("*.csv")):
-        lines.append(f"{f.stem}: {f.open(encoding='utf-8-sig').readline().strip()}")
-    return "\n\n".join(lines)
 
 
 def query_tool(ws: Path):
