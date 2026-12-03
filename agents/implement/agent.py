@@ -1,9 +1,10 @@
 """Implement: answers the questions of the spec from the data, through the city's dbt project.
 
 The city's rules are tested dbt models in agents/dbt. build() puts that project in the workspace
-at output/dbt and builds it, before the model sees a token. The agent only writes the `answers`
-model on top of it; the build_answers tool builds that model and writes answers.json from it, so the
-answers and the delivered dbt project always agree.
+at output/dbt and builds it, before the model sees a token. The agent gets the request, the spec and
+a catalog of the models in its instructions, and two tools: `query` to look at the built models and
+`build_answers` to write the answers model, build it and write answers.json from it. No file tools:
+everything it needs is in its first message, so it spends its turns on the answer, not on reading.
 """
 
 import json
@@ -12,30 +13,17 @@ import subprocess
 import sys
 from pathlib import Path
 
-from factory.agent import base_agent
+import yaml
+from agno.agent import Agent
+
+from factory import llm
 
 HERE = Path(__file__).parent
-RULES = HERE.parent / "leuven-rules.md"  # the city's rules from the interviews, shared by every station
 DBT_PROJECT = HERE.parent / "dbt"        # the city's definitions as tested dbt models
 DBT = Path("output") / "dbt"             # where the line delivers it, relative to the workspace
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
-TASK = """Answer the questions in input/spec.json (the request is input/issue.md).
-
-The city's definitions are already built as tested dbt models in output/dbt. Read
-output/dbt/models/schema.yml first: it says what every model holds and which rules it applies.
-Look at the models with the query tool (DuckDB SQL on the built tables, e.g.
-SELECT * FROM telraam_hours LIMIT 5).
-
-Then write output/dbt/models/answers.sql: one row per number, with the columns question ('Q1'),
-key (the key in the answer format of input/issue.md, '' for a question with one number) and value.
-Select from the models with {{ ref('model_name') }}. Only when no model has what a question needs,
-read the CSV file directly: read_csv_auto('data/<table>.csv').
-
-Call build_answers. It builds the answers model, runs its tests and writes output/answers.json
-from it. Fix answers.sql until build_answers says OK.
-
-If input/feedback.md exists, a reviewer sent your previous answers back: fix every finding."""
+TASK = """Answer the questions of the request with one call to build_answers, as your instructions say."""
 
 
 def _dbt(ws: Path, *args: str, timeout: int = 600) -> subprocess.CompletedProcess:
@@ -56,10 +44,25 @@ def prepare(ws: Path) -> None:
         _dbt(ws, "build", "--quiet")
 
 
+def catalog(ws: Path) -> str:
+    """The models (description and columns, from schema.yml) and the raw tables (their header line)."""
+    models = yaml.safe_load((DBT_PROJECT / "models" / "schema.yml").read_text())["models"]
+    lines = []
+    for m in models:
+        if m["name"] == "answers":
+            continue
+        lines.append(f"### {m['name']}\n{' '.join(m['description'].split())}")
+        lines.append("Columns: " + "; ".join(f"{c['name']} ({c['description']})" for c in m["columns"]))
+    lines.append("### Raw tables, only for what no model has: read_csv_auto('data/<table>.csv')")
+    for f in sorted((ws / "data").glob("*.csv")):
+        lines.append(f"{f.stem}: {f.open(encoding='utf-8-sig').readline().strip()}")
+    return "\n\n".join(lines)
+
+
 def query_tool(ws: Path):
     def query(sql: str, max_rows: int = 50) -> str:
-        """Run a DuckDB SQL query on the built dbt models (tables days, weather_days, telraam_hours,
-        parking_hours, residents_by_sector, cars_by_sector, resident_reports, answers)."""
+        """Run a DuckDB SQL query on the built models (each model is a table, e.g. SELECT * FROM
+        parking_hours LIMIT 5). Use it to check a value or a name, not to explore."""
         import duckdb
 
         con = duckdb.connect(str(ws / DBT / "leuven.duckdb"), read_only=True)
@@ -77,11 +80,14 @@ def query_tool(ws: Path):
 
 
 def build_answers_tool(ws: Path):
-    def build_answers() -> str:
-        """Build output/dbt/models/answers.sql with its tests, write output/answers.json from it, and
-        check its shape against the format in input/issue.md. Returns the answers and OK, or the problems."""
+    def build_answers(sql: str) -> str:
+        """Write `sql` as the dbt model output/dbt/models/answers.sql, build it with its tests, write
+        output/answers.json from it and check its shape against the request. `sql` selects the columns
+        question, key and value, from the models with {{ ref('model') }}. Returns the answers and OK,
+        or what to fix."""
         from factory.answers import shape_problems, template
 
+        (ws / DBT / "models" / "answers.sql").write_text(sql.strip() + "\n")
         build = _dbt(ws, "build", "--select", "answers")
         if build.returncode != 0:
             return "dbt build failed:\n" + _tail(build)
@@ -102,12 +108,23 @@ def build_answers_tool(ws: Path):
     return build_answers
 
 
+def instructions(ws: Path) -> str:
+    parts = [(HERE / "instructions.md").read_text(),
+             "## The models (built, in output/dbt)\n\n" + catalog(ws),
+             "## The request (input/issue.md)\n\n" + (ws / "input" / "issue.md").read_text()]
+    if (ws / "input" / "spec.json").is_file():
+        parts.append("## The spec (input/spec.json)\n\n" + (ws / "input" / "spec.json").read_text())
+    if (ws / "input" / "feedback.md").is_file():
+        parts.append("## Your previous answers were sent back\n\n" + (ws / "input" / "feedback.md").read_text())
+    return "\n\n".join(parts)
+
+
 def build(workspace):
     prepare(workspace)
-    return base_agent(
-        workspace,
-        instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
+    return Agent(
+        model=llm.model(None),
+        instructions=instructions(workspace),
         tools=[query_tool(workspace), build_answers_tool(workspace)],
-        # effort="low",                                  # let the model reason first: low, medium or high
-        # max_tool_calls=40,                             # the run stops after this many tool calls
+        tool_call_limit=20,
+        telemetry=False,
     )
