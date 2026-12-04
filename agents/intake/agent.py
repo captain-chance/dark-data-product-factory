@@ -12,8 +12,7 @@ TASK = f"""The request and the data catalog are in your instructions. Write outp
 
 {json_schema("spec")}
 
-One entry in "questions" per numbered question of the request, with its id (Q1, Q2, ...).
-Set "status" to "ready" when the data can answer every question."""
+One entry in "questions" per numbered question of the request, with its id (Q1, Q2, ...)."""
 
 
 # --- Your levers. Uncomment one, run the benchmark, keep it if the score goes up. ---------------
