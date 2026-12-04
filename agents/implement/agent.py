@@ -20,7 +20,8 @@ from factory import llm
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from leuven_catalog import catalog  # noqa: E402 - agents/ is not a package
+from finish import finish  # noqa: E402 - agents/ is not a package
+from leuven_catalog import catalog  # noqa: E402
 
 DBT_PROJECT = HERE.parent / "dbt"        # the city's definitions as tested dbt models
 RULES = HERE.parent / "rules.md"         # the city's rules, shared by every station
@@ -82,8 +83,8 @@ def build_answers_tool(ws: Path):
     def build_answers(sql: str) -> str:
         """Write `sql` as the dbt model output/dbt/models/answers.sql, build it with its tests, write
         output/answers.json from it and check its shape against the request. `sql` selects the columns
-        question, key and value, from the models with {{ ref('model') }}. Returns the answers and OK,
-        or what to fix."""
+        question, key and value, from the models with {{ ref('model') }}. Returns the answers and OK
+        (and the run ends), or what to fix."""
         from factory.answers import shape_problems, template
 
         (ws / DBT / "models" / "answers.sql").write_text(with_refs(sql).strip() + "\n")
@@ -103,7 +104,9 @@ def build_answers_tool(ws: Path):
                 answers.setdefault(str(r["question"]), {})[str(r["key"])] = r["value"]
         (ws / "output" / "answers.json").write_text(json.dumps(answers, indent=2))
         problems = shape_problems(answers, template((ws / "input" / "issue.md").read_text()))
-        return json.dumps(answers, indent=1) + "\n\n" + ("\n".join(problems) if problems else "OK")
+        if problems:
+            return json.dumps(answers, indent=1) + "\n\n" + "\n".join(problems)
+        return finish(json.dumps(answers, indent=1) + "\n\nOK")  # ends the run, unless LINE_SUMMARY=1
     return build_answers
 
 
