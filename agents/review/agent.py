@@ -11,7 +11,9 @@ from factory.contracts import Review, json_schema
 HERE = Path(__file__).parent
 RULES = HERE.parent / "rules.md"  # the city's rules from the interviews, shared by every station
 sys.path.insert(0, str(HERE.parent))
-from finish import finish  # noqa: E402 - agents/ is not a package
+from city_dbt import prepare, query_tool  # noqa: E402 - agents/ is not a package
+from finish import finish  # noqa: E402
+from leuven_catalog import catalog  # noqa: E402
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/review.json.
 TASK = f"""Review the answers in output/answers.json and the code in output/ that produced them,
@@ -37,19 +39,15 @@ def write_review_tool(ws: Path):
     return write_review
 
 
-# --- Your levers. Uncomment one, run the benchmark, keep it if the score goes up. ---------------
-
-# A tool is a plain Python function: its name, arguments and docstring are what the model sees.
-# This one hands the reviewer a checklist of the mistakes your benchmark keeps finding (write it
-# yourself, in checklist.md next to this file). Instructions or a skill can carry it too.
-def checklist() -> str:
-    """The mistakes to check for in every review, one per line."""
-    return (HERE / "checklist.md").read_text()
-
-
 def build(workspace):
+    prepare(workspace)  # the city's dbt models, built in output/dbt (already there after implement)
     return base_agent(
         workspace,
-        instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
-        tools=[write_review_tool(workspace), checklist],
+        instructions="\n\n".join([
+            (HERE / "instructions.md").read_text(),
+            RULES.read_text(),
+            "## Checklist\n\n" + (HERE / "checklist.md").read_text(),
+            "## The models (built, in output/dbt)\n\n" + catalog(workspace),
+        ]),
+        tools=[write_review_tool(workspace), query_tool(workspace)],
     )
