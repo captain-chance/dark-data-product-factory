@@ -34,7 +34,9 @@ Give the request one status:
   data counts is ready too, because nobody can answer a question back: "How busy is it in a
   street?" reads as all traffic the Telraam counter there counts (bikes, cars, heavy vehicles and
   people walking together), per ordinary working day from 07:00 to 19:00, in the latest full year.
-  Add that reading to "assumptions".
+  Add that reading to "assumptions", and write it in the definition: telraam_hours for that street,
+  bike + car + heavy + pedestrian, on days.is_working_day, hour_of_day 7 to 18, a day only when all
+  12 hours are there, then the mean per day.
 - **needs_clarification**: a grouping or boundary the question needs is not in the data. "The north"
   or "the school zone" needs a list of sectors or streets that no table has: name that list in
   "open_questions", and write the computation that runs once it is supplied.
