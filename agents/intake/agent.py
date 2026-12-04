@@ -75,4 +75,6 @@ def build(workspace):
         tools=[sql_tool(workspace), write_spec_tool(workspace)],
         tool_call_limit=15,
         telemetry=False,
+        # a 429 from the provider ends the run, and a station that ends scores 0: retry after 5, 10, 20 s
+        retries=3, delay_between_retries=5, exponential_backoff=True,
     )
