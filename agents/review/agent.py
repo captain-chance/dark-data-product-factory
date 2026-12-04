@@ -41,7 +41,7 @@ def write_review_tool(ws: Path):
 
 def build(workspace):
     prepare(workspace)  # the city's dbt models, built in output/dbt (already there after implement)
-    return base_agent(
+    agent = base_agent(
         workspace,
         instructions="\n\n".join([
             (HERE / "instructions.md").read_text(),
@@ -51,3 +51,6 @@ def build(workspace):
         ]),
         tools=[write_review_tool(workspace), query_tool(workspace)],
     )
+    # a 429 from the provider ends the run: retry after 5, 10, 20 s
+    agent.retries, agent.delay_between_retries, agent.exponential_backoff = 3, 5, True
+    return agent
