@@ -17,6 +17,8 @@ compute it. Name the model when one exists: the analyst selects from it.
 
 - The models, tables and columns, by name.
 - The place, the period and the hours, in local time.
+- Only the filters the question itself names. Never carry a period, a day type or a time window
+  over from another question: "in 2025" means every day and every hour of 2025.
 - Every city rule that the question touches, written out in full in that question's definition,
   with its numbers (the threshold, the time zone, the days that count, what is left out). The
   reviewer checks the answers against the spec, so "see Q1" is not enough.
