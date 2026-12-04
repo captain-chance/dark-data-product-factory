@@ -9,8 +9,6 @@ everything it needs is in its first message, so it spends its turns on the answe
 
 import json
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -20,53 +18,14 @@ from factory import llm
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
-from finish import finish  # noqa: E402 - agents/ is not a package
+from city_dbt import DBT, DBT_PROJECT, dbt, prepare, query_tool, tail  # noqa: E402 - agents/ is not a package
+from finish import finish  # noqa: E402
 from leuven_catalog import catalog  # noqa: E402
 
-DBT_PROJECT = HERE.parent / "dbt"        # the city's definitions as tested dbt models
 RULES = HERE.parent / "rules.md"         # the city's rules, shared by every station
-DBT = Path("output") / "dbt"             # where the line delivers it, relative to the workspace
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
 TASK = """Answer the questions of the request with one call to build_answers, as your instructions say."""
-
-
-def _dbt(ws: Path, *args: str, timeout: int = 600) -> subprocess.CompletedProcess:
-    """Run dbt on the project in the workspace, from the workspace (paths to data/ are relative)."""
-    dbt = str(Path(sys.executable).with_name("dbt"))
-    return subprocess.run([dbt, *args, "--project-dir", str(DBT), "--profiles-dir", str(DBT)],
-                          cwd=ws, capture_output=True, text=True, timeout=timeout, check=False)
-
-
-def _tail(proc: subprocess.CompletedProcess, n: int = 3000) -> str:
-    return (proc.stdout + proc.stderr)[-n:]
-
-
-def prepare(ws: Path) -> None:
-    """Put the dbt project in the workspace and build it. In a rework round it is already there."""
-    if not (ws / DBT / "dbt_project.yml").is_file():
-        shutil.copytree(DBT_PROJECT, ws / DBT, ignore=shutil.ignore_patterns("target", "logs", "*.duckdb*"))
-        _dbt(ws, "build", "--quiet")
-
-
-def query_tool(ws: Path):
-    def query(sql: str, max_rows: int = 50) -> str:
-        """Run a DuckDB SQL query on the built models (each model is a table, e.g. SELECT * FROM
-        parking_hours LIMIT 5). Use it to check a value or a name, not to explore."""
-        import duckdb
-
-        con = duckdb.connect(str(ws / DBT / "leuven.duckdb"), read_only=True)
-        try:
-            cur = con.execute(sql)
-            cols = [d[0] for d in cur.description or []]
-            rows = cur.fetchmany(max_rows + 1)
-        except Exception as exc:  # noqa: BLE001 - the error is the answer the agent needs
-            return f"error: {exc}"
-        finally:
-            con.close()
-        lines = [" | ".join(cols)] + [" | ".join(map(str, r)) for r in rows[:max_rows]]
-        return "\n".join(lines) + (f"\n… more than {max_rows} rows" if len(rows) > max_rows else "")
-    return query
 
 
 def with_refs(sql: str) -> str:
@@ -88,14 +47,14 @@ def build_answers_tool(ws: Path):
         from factory.answers import shape_problems, template
 
         (ws / DBT / "models" / "answers.sql").write_text(with_refs(sql).strip() + "\n")
-        build = _dbt(ws, "build", "--select", "answers")
+        build = dbt(ws, "build", "--select", "answers")
         if build.returncode != 0:
-            return "dbt build failed:\n" + _tail(build)
-        show = _dbt(ws, "show", "--select", "answers", "--output", "json", "--limit", "100000", "--quiet")
+            return "dbt build failed:\n" + tail(build)
+        show = dbt(ws, "show", "--select", "answers", "--output", "json", "--limit", "100000", "--quiet")
         try:
             rows = json.loads(show.stdout)["show"]
         except (ValueError, KeyError):
-            return "dbt show failed:\n" + _tail(show)
+            return "dbt show failed:\n" + tail(show)
         answers: dict = {}
         for r in rows:
             if r.get("key") in (None, ""):
