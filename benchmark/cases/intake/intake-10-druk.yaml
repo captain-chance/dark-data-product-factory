@@ -4,7 +4,7 @@ description: >-
   "Hoe druk" with no mode, period or hours. Nobody can answer a question back, and Bram's rule
   (video 1) is to give one number that matches the question and say what was counted, so intake
   reads it as all traffic the Telraam counter counts per ordinary working day, 07:00 to 19:00,
-  in the latest full year (street_busy_days.all_traffic).
+  in the latest full year (telraam_hours, bike + car + heavy + pedestrian).
 input:
   issue: products/druk/issue.md
 expected:
