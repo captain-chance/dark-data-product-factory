@@ -1,7 +1,8 @@
 # The city's rules
 
 These rules come from the people who own the data. They apply whenever a request uses the word,
-also when the request does not mention the rule.
+also when the request does not mention the rule. When a spec or one of its assumptions differs
+from a rule, the rule wins.
 
 ## Place and neighbourhood
 
@@ -31,7 +32,7 @@ also when the request does not mention the rule.
   stopped 2024 counts. Registered 2019 and stopped 2023 does not count. Registered 2024 does not
   count yet.
 - **Latest population** is 1 January 2024 (`bevolking_2024`).
-- The `bevolking` files use `|` as separator, and the area is in hm² with a decimal comma
+- In the `bevolking` files the area is in hm² with a decimal comma, so it loads as text
   (1 km² = 100 hm²).
 
 ## Days, time and weather
