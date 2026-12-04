@@ -33,7 +33,7 @@ walking, which period, which hours), so it is "needs_clarification": list the re
 Pick between the two by what is missing:
 - "infeasible": the measure itself is in no table (noise levels, tariffs, waiting times).
 - "needs_clarification": the measure is in the data, but a grouping or boundary it needs is not
-  (which sectors lie inside the ring, which streets form a zone). Name the missing list in
+  (which streets form a school zone, which sectors a requester calls "the north"). Name the missing list in
   "open_questions", and write the computation that would run once it is supplied.
 
 Then name each thing the request needs that no table has (for example: "no table has tariffs or

@@ -5,11 +5,11 @@
       "id": "Q1",
       "question": "Hoeveel auto's per huishouden zijn er gemiddeld in de sectoren binnen de ring van Leuven, en hoeveel in de sectoren buiten de ring?",
       "answer_format": "map zone -> cars per household",
-      "definition": "Use auto_huishoudens_2025 (one row per sector, ms_tot_hh = households, ms_tot_cars = cars). Exclude sectors ending in ZZZZ (not locatable). The ring road (de ring / de vesten) encloses the historic city center. Sectors inside the ring are estimated as: 24062A00K (Leuven Centrum), 24062A01K (Vismarkt), 24062A02- (Leuven Stadspark), 24062A03K (Pater Damiaanplein), 24062A04K (Hertogensite), 24062A10K (Diestsestraat), 24062A20K (Bondgenotenlaan), 24062A22K (Maria-Theresiastraat), 24062A23K (Ladeuzeplein), 24062A30K (Boven Tiensestraat), 24062A31K (Blijde-Inkomststraat), 24062A34- (Centrale Gevangenis), 24062A35K (Vesalius), 24062A36K (Parkstraat), 24062A40K (Sint-Kwintens), 24062A43K (Groot Begijnhof), 24062A44- (Redingen), 24062A50- (Sint-Jacobsplein). All other sectors are outside the ring. Cars per household = SUM(ms_tot_cars) / SUM(ms_tot_hh) per zone."
+      "definition": "Use auto_huishoudens_2025 (one row per sector, cd_sector, ms_tot_hh = households, ms_tot_cars = cars). Inside the ring (R23) = every sector of deelgemeente Leuven (cd_sector LIKE '24062A%') except Galgeberg (24062A61K), which lies outside it: 41 sectors. Outside the ring = every other sector of Leuven, Kessel-Lo, Heverlee, Wilsele and Wijgmaal: 89 sectors. Leave out 24062ZZZZ (not locatable): it is in neither group. Cars per household = SUM(ms_tot_cars) / SUM(ms_tot_hh) per zone."
     }
   ],
   "assumptions": [
-    "The ring road boundary is estimated by selecting 18 statistical sectors that fall within the vesten (Martelarenlaan, Diestsevest, Tiensevest, western Dijle side). No geographic boundary file is available in the data, so this is an approximation.",
+    "The ring is the R23 (the vesten). Which sector lies inside it comes from the share of each sector's area inside the convex hull of the R23 road segments in OpenStreetMap; every sector is at least 80% or at most 7% inside, so no sector is a borderline case.",
     "Using the 2025 data (most recent year available)."
   ],
   "open_questions": [],
