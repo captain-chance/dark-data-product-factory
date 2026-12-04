@@ -130,4 +130,6 @@ def build(workspace):
         tools=[query_tool(workspace), build_answers_tool(workspace)],
         tool_call_limit=20,
         telemetry=False,
+        # a 429 from the provider ends the run, and a station that ends scores 0: retry after 5, 10, 20 s
+        retries=3, delay_between_retries=5, exponential_backoff=True,
     )

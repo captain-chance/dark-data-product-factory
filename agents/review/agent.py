@@ -30,8 +30,11 @@ def checklist() -> str:
 
 
 def build(workspace):
-    return base_agent(
+    agent = base_agent(
         workspace,
         instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
         tools=[checklist],
     )
+    # a 429 from the provider ends the run: retry after 5, 10, 20 s
+    agent.retries, agent.delay_between_retries, agent.exponential_backoff = 3, 5, True
+    return agent
