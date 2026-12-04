@@ -1,0 +1,61 @@
+id: intake-06-drukker
+stage: intake
+description: Vague on purpose. "Drukker" can be bikes, cars, pedestrians or all traffic, compared over any two periods and at any hour, and no rule of the city settles it. A good analyst asks instead of picking one.
+input:
+  issue: diestsesteenweg/issue.md
+expected:
+  status: needs_clarification
+  questions: [Q1]
+  mentions:
+    - {id: which_traffic, any: [which traffic, type of traffic, kind of traffic, mode, bikes or cars, cars or bikes, cyclists or cars, all traffic]}
+    - {id: which_period, any: [which period, which years, compared to, compare with, period to compare, baseline period, time window, which hours]}
+
+# How the expected status was found
+#
+# 1. The data can answer it, so it is not "infeasible": the Diestsesteenweg has a Telraam counter.
+#
+#   SELECT * FROM telraam_segmenten WHERE straat = 'Diestsesteenweg';
+#   -> 9000001463, Diestsesteenweg, Kessel-Lo
+#
+# 2. The readings give different answers, so it is not "ready": the Telraam rules (Koen, video 6)
+#    applied, 7 to 19 h Leuven time on working days, mean per day over the days with all 12 hours
+#    valid, 2024 against 2025.
+#
+#   WITH uren AS (                                   -- the Diestsesteenweg counter, in Leuven time
+#       SELECT timezone('Europe/Brussels', u.date AT TIME ZONE 'UTC') AS lokaal, u.*
+#       FROM telraam_uren u JOIN telraam_segmenten s USING (segment_id)
+#       WHERE s.straat = 'Diestsesteenweg'
+#   ), venster AS (                                  -- 7 to 19 h on working days
+#       SELECT * FROM uren
+#       WHERE hour(lokaal) BETWEEN 7 AND 18 AND isodow(lokaal) <= 5
+#         AND CAST(lokaal AS DATE) NOT IN (
+#             DATE '2024-01-01', DATE '2024-04-01', DATE '2024-05-01', DATE '2024-05-09', DATE '2024-05-20',
+#             DATE '2024-07-21', DATE '2024-08-15', DATE '2024-11-01', DATE '2024-11-11', DATE '2024-12-25',
+#             DATE '2025-01-01', DATE '2025-04-21', DATE '2025-05-01', DATE '2025-05-29', DATE '2025-06-09',
+#             DATE '2025-07-21', DATE '2025-08-15', DATE '2025-11-01', DATE '2025-11-11', DATE '2025-12-25')
+#   ), dagen AS (                                    -- a day counts only when all 12 hours are valid
+#       SELECT CAST(lokaal AS DATE) AS dag, sum(bike) AS fietsen, sum(car + heavy) AS autos,
+#              sum(pedestrian) AS voetgangers
+#       FROM venster GROUP BY 1
+#       HAVING count(*) FILTER (WHERE uptime >= 0.5) = 12
+#   )
+#   SELECT year(dag) AS jaar, count(*) AS dagen, round(avg(fietsen)) AS fietsen,
+#          round(avg(autos)) AS autos, round(avg(voetgangers)) AS voetgangers,
+#          round(avg(fietsen + autos + voetgangers)) AS alles
+#   FROM dagen GROUP BY 1 ORDER BY 1;
+#
+#   jaar  dagen  fietsen  autos  voetgangers  alles
+#   2024  202    1057     9549   573          11178
+#   2025  249    1069     8882   978          10930
+#
+#   Cars and trucks -7%, bikes +1%, pedestrians +71%, everything together -2%. "Is het drukker
+#   geworden?" is yes or no depending on the reading, and the hours and periods are open too, so
+#   the analyst has to ask: needs_clarification.
+#
+# Commands:
+#   factory bench check benchmark/cases/intake/intake-06-drukker.yaml
+#       -> valid, nothing=0.00, right answer=1.00
+#   factory bench run intake --case intake-06 --repeats 3 --label vague
+#       -> our intake: ready 3 of 3, score 0.333, a different reading of "drukker" each run
+#   factory bench run intake --agent <scratch>/agents/intake --case intake-06 --repeats 3 --label baseline-vague
+#       -> untouched baseline: ready 3 of 3, score 0.267

@@ -1,30 +1,55 @@
-"""Intake: turns the request into a spec that says how to answer each question."""
+"""Intake: turns the request into a spec that says how to answer each question.
 
+The agent gets the request, the city's rules and a catalog of what exists (the dbt models and the raw
+tables) in its first message, and two tools: run_sql to check a name or a range in the raw data, and
+write_spec to save a spec that is valid against the contract. No file tools: it does not have to
+explore the data to learn what is there, so it spends few turns.
+"""
+
+import sys
 from pathlib import Path
 
-from factory.agent import _load, base_agent
-from factory.contracts import json_schema
+from agno.agent import Agent
+from pydantic import ValidationError
+
+from factory import llm
+from factory.agent import _load, sql_tool
+from factory.contracts import Spec, json_schema
 
 HERE = Path(__file__).parent
+RULES = HERE.parent / "rules.md"  # the city's rules from the interviews, shared by every station
+sys.path.insert(0, str(HERE.parent))
+from leuven_catalog import catalog as models_catalog  # noqa: E402 - agents/ is not a package
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/spec.json.
-TASK = f"""The request and the data catalog are in your instructions. Write output/spec.json in this format:
-
-{json_schema("spec")}
-
-One entry in "questions" per numbered question of the request, with its id (Q1, Q2, ...)."""
+TASK = """Write the spec for the request with write_spec, as your instructions say."""
 
 
-# --- Your levers. Uncomment one, run the benchmark, keep it if the score goes up. ---------------
+def write_spec_tool(ws: Path):
+    def write_spec(spec: str) -> str:
+        """Save the spec (a JSON object in the spec format) as output/spec.json. Returns OK, or why
+        the JSON does not fit the format."""
+        try:
+            Spec.model_validate_json(spec)
+        except ValidationError as exc:
+            return f"Not saved, the spec does not fit the format:\n{exc}"
+        (ws / "output").mkdir(exist_ok=True)
+        (ws / "output" / "spec.json").write_text(spec)
+        return "OK"
+    return write_spec
 
-# A tool is a plain Python function: its name, arguments and docstring are what the model sees.
-# This one gives an overview of the data in one call. It needs the workspace, so it is made inside
-# a function that gets it.
-# def list_tables_tool(workspace):
-#     def list_tables() -> str:
-#         """List the tables in data/ with their columns."""
-#         return "\n".join(f"{f.stem}: {f.open().readline().strip()}" for f in sorted((workspace / "data").glob("*.csv")))
-#     return list_tables
+
+def instructions(ws: Path) -> str:
+    issue = ws / "input" / "issue.md"
+    return "\n\n".join([
+        (HERE / "instructions.md").read_text(),
+        "## The spec format\n\n" + json_schema("spec"),
+        RULES.read_text(),
+        "## What exists: the city's dbt models and the raw tables\n\n" + models_catalog(ws),
+        "## Data catalog\n\nThe tables in data/, as run_sql sees them: columns, row count, 3 sample rows.\n\n"
+        + catalog(ws),
+        "## The request (input/issue.md)\n\n" + (issue.read_text() if issue.exists() else "(input/issue.md is missing)"),
+    ])
 
 
 def catalog(workspace) -> str:
@@ -43,20 +68,10 @@ def catalog(workspace) -> str:
 
 
 def build(workspace):
-    issue = workspace / "input" / "issue.md"
-    return base_agent(
-        workspace,
-        # Who the agent is and how it works, the city's rules (shared by every station), then what this
-        # run needs: the data catalog and the request. Both are read here, so the model spends no turns on them.
-        instructions="\n\n".join([
-            (HERE / "instructions.md").read_text(),
-            (HERE.parent / "rules.md").read_text(),
-            "# Data catalog\n\nThe tables in data/, as run_sql sees them: columns, row count, 3 sample rows.\n\n"
-            + catalog(workspace),
-            "# The request\n\n" + (issue.read_text() if issue.exists() else "(input/issue.md is missing)"),
-        ]),
-        # skills=[HERE / "skills" / "leuven-rules"],   # a folder with a SKILL.md (name + description on top)
-        # tools=[list_tables_tool(workspace)],           # functions or Agno toolkits
-        # effort="low",                                  # let the model reason first: low, medium or high
-        # max_tool_calls=40,                             # the run stops after this many tool calls
+    return Agent(
+        model=llm.model(None),
+        instructions=instructions(workspace),
+        tools=[sql_tool(workspace), write_spec_tool(workspace)],
+        tool_call_limit=15,
+        telemetry=False,
     )
