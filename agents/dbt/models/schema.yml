@@ -102,42 +102,6 @@ models:
         description: Traffic in the dark that the camera could not split into bikes and cars; empty in daylight.
         data_tests: [non_negative]
 
-  - name: street_busy_days
-    description: >
-      How busy (druk) a street is, one row per counter per ordinary working day (Monday to Friday, no
-      public holidays) with all 12 hours from 07:00 to 19:00 Leuven time counted; days with a gap are
-      left out. When a request asks how busy (druk) a street is and names no measure, the answer is the
-      mean of all_traffic over the days of the latest full year (2025): bikes, cars, heavy vehicles and
-      people walking together. Say in the answer that this is what was counted.
-    columns:
-      - name: segment_id
-        description: The counter.
-        data_tests: [not_null]
-      - name: street
-        description: The street the counter looks at.
-        data_tests: [not_null]
-      - name: day
-        description: The working day, in Leuven time.
-        data_tests: [not_null]
-      - name: year
-        description: The year of the day.
-        data_tests: [not_null]
-      - name: bikes
-        description: Bikes from 07:00 to 19:00.
-        data_tests: [not_null, non_negative]
-      - name: cars
-        description: Cars from 07:00 to 19:00.
-        data_tests: [not_null, non_negative]
-      - name: heavy
-        description: Heavy vehicles from 07:00 to 19:00.
-        data_tests: [not_null, non_negative]
-      - name: pedestrians
-        description: People walking from 07:00 to 19:00.
-        data_tests: [not_null, non_negative]
-      - name: all_traffic
-        description: Bikes, cars, heavy vehicles and pedestrians together, from 07:00 to 19:00. "Druk" without a measure.
-        data_tests: [not_null, non_negative]
-
   - name: parking_hours
     description: >
       Parking feed hours that count, one row per parking per hour, 2025. Times are in Leuven time (the
