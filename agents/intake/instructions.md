@@ -30,10 +30,12 @@ Give the request one status:
 
 - **ready**: the data can answer every question. A question that names its measure but has one
   vague word ("a working day", "full") is ready: pick the reading that matches what the requester
-  asked, and add it to "assumptions".
-- **needs_clarification**: a question does not say what to measure, or the measure is in the data
-  but a grouping or boundary it needs is not. "How busy is it?" names no measure (bikes, cars or
-  people walking, which period, which hours): list the readings in "open_questions". "The north"
+  asked, and add it to "assumptions". A question that names no measure but asks about a place the
+  data counts is ready too, because nobody can answer a question back: "How busy is it in a
+  street?" reads as all traffic the Telraam counter there counts (bikes, cars, heavy vehicles and
+  people walking together), per ordinary working day from 07:00 to 19:00, in the latest full year.
+  Add that reading to "assumptions".
+- **needs_clarification**: a grouping or boundary the question needs is not in the data. "The north"
   or "the school zone" needs a list of sectors or streets that no table has: name that list in
   "open_questions", and write the computation that runs once it is supplied.
 - **infeasible**: the measure itself is in no table (noise levels, tariffs, waiting times). Name

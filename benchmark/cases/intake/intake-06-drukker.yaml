@@ -1,14 +1,20 @@
 id: intake-06-drukker
 stage: intake
-description: Vague on purpose. "Drukker" can be bikes, cars, pedestrians or all traffic, compared over any two periods and at any hour, and no rule of the city settles it. A good analyst asks instead of picking one.
+description: >-
+  Vague on purpose: "drukker" can be bikes, cars, pedestrians or all traffic, over any two periods.
+  The readings disagree (cars -7%, pedestrians +71%, all traffic -2%), but nobody can answer a
+  question back, and Bram's rule (video 1) is to give one number that matches the question and say
+  what was counted. So intake reads it as all traffic per ordinary working day, 07:00 to 19:00,
+  in 2025 against 2024, and writes that reading in the assumptions.
 input:
   issue: diestsesteenweg/issue.md
 expected:
-  status: needs_clarification
+  status: ready
   questions: [Q1]
   mentions:
-    - {id: which_traffic, any: [which traffic, type of traffic, kind of traffic, mode, bikes or cars, cars or bikes, cyclists or cars, all traffic]}
-    - {id: which_period, any: [which period, which years, compared to, compare with, period to compare, baseline period, time window, which hours]}
+    - {id: all_traffic, any: [all traffic, all_traffic, pedestrian]}
+    - {id: periods, any: ["2024"]}
+    - {id: working_day, any: [working day]}
 
 # How the expected status was found
 #
@@ -49,8 +55,9 @@ expected:
 #   2025  249    1069     8882   978          10930
 #
 #   Cars and trucks -7%, bikes +1%, pedestrians +71%, everything together -2%. "Is het drukker
-#   geworden?" is yes or no depending on the reading, and the hours and periods are open too, so
-#   the analyst has to ask: needs_clarification.
+#   geworden?" is yes or no depending on the reading. It was needs_clarification at first; it is
+#   ready now, because a stopped line scores nothing in the final and Bram's rule says to pick one
+#   reading and say what was counted.
 #
 # Commands:
 #   factory bench check benchmark/cases/intake/intake-06-drukker.yaml

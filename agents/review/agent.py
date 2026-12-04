@@ -1,7 +1,7 @@
 """Review: checks the answers against the request, the spec and the city's rules, on the city's dbt models.
 
 The agent gets everything in its first message: the request, the spec, the answers, the code that made
-them, the city's rules and a catalog of the models. Two tools: `query` to recompute a number on the
+them, the city's rules, the checklist and a catalog of the models. Two tools: `query` to recompute a number on the
 built models (which already apply the rules), and `write_review` to save the verdict, which ends the
 run. No file tools and no shell: it does not explore, so it spends few turns.
 """
@@ -17,6 +17,7 @@ from factory.contracts import Finding, Review
 
 HERE = Path(__file__).parent
 RULES = HERE.parent / "rules.md"  # the city's rules from the interviews, shared by every station
+CHECKLIST = HERE / "checklist.md"  # the mistakes to check for in every review
 sys.path.insert(0, str(HERE.parent))
 from city_dbt import DBT, prepare, query_tool  # noqa: E402 - agents/ is not a package
 from finish import finish  # noqa: E402
@@ -63,6 +64,7 @@ def instructions(ws: Path) -> str:
     return "\n\n".join([
         (HERE / "instructions.md").read_text(),
         RULES.read_text(),
+        "## Checklist\n\n" + CHECKLIST.read_text(),
         "## The models (built, in output/dbt)\n\n" + catalog(ws),
         "## The request (input/issue.md)\n\n" + _read(ws / "input" / "issue.md"),
         "## The spec (input/spec.json)\n\n" + _read(ws / "input" / "spec.json"),

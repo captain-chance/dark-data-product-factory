@@ -25,6 +25,12 @@ select
     s.TOTAL + r.student_rooms as residents,
     -- Statbel writes the area in hm² with a decimal comma; 100 hm² = 1 km²
     try_cast(replace(cast(s.area_hm2 as varchar), ',', '.') as double) / 100 as area_km2,
-    s.CD_SECTOR not like '%ZZZZ' as is_neighbourhood
+    s.CD_SECTOR not like '%ZZZZ' as is_neighbourhood,
+    -- Inside the ring: deelgemeente Leuven (24062A…) except Station (A17) and Kareelveld (A61). ZZZZ is neither.
+    s.CD_SECTOR like '24062A%'
+        and s.CD_SECTOR not like '24062A17%'
+        and s.CD_SECTOR not like '24062A61%'
+        and s.CD_SECTOR not like '%ZZZZ'
+        as is_inside_ring
 from statbel s
 join rooms r using (year, CD_SECTOR)
