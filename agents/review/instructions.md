@@ -16,3 +16,15 @@ code applies every rule in the question's definition and every city rule below t
 touches. A rule the code does not apply, or applies wrongly, is a finding when it changes an
 answer: name the line of code and the rule. Give the verdict when every answer is recomputed and
 every rule is checked.
+
+The spec can be wrong too. Compare each question in input/spec.json with the question with the
+same id (Q1, Q2 ...) in the Questions list of input/issue.md: the place, the period, the grouping
+and what is counted. A definition that answers a different question than the request asks is a
+finding, also when the code follows the spec exactly. Name the words in the request and the part
+of the spec that differs. The rest of the request is context: a remark or question outside the
+Questions list is no finding.
+
+Severity decides the verdict. A blocker or major finding changes an answer: give request_changes.
+A minor finding does not change an answer (style, naming, a clearer comment): report it, and give
+approve when every finding is minor. Each request_changes sends the work back to implement for a
+new round, which costs money and minutes.
