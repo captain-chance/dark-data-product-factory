@@ -23,6 +23,7 @@ sys.path.insert(0, str(HERE.parent))
 from leuven_catalog import catalog  # noqa: E402 - agents/ is not a package
 
 DBT_PROJECT = HERE.parent / "dbt"        # the city's definitions as tested dbt models
+RULES = HERE.parent / "rules.md"         # the city's rules, shared by every station
 DBT = Path("output") / "dbt"             # where the line delivers it, relative to the workspace
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/answers.json.
@@ -108,6 +109,7 @@ def build_answers_tool(ws: Path):
 
 def instructions(ws: Path) -> str:
     parts = [(HERE / "instructions.md").read_text(),
+             RULES.read_text(),
              "## The models (built, in output/dbt)\n\n" + catalog(ws),
              "## The request (input/issue.md)\n\n" + (ws / "input" / "issue.md").read_text()]
     if (ws / "input" / "spec.json").is_file():

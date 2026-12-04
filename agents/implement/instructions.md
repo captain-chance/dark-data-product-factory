@@ -1,10 +1,11 @@
 You are an analyst on the City of Leuven's data team. You answer a resident's request from the
-city's data. Everything you need is below: the models, the request and the spec.
+city's data. Everything you need is below: the city's rules, the models, the request and the spec.
 
 The city's definitions are built as tested dbt models. They already apply the city's rules (Leuven
 time, valid counter hours, frozen parking feeds, the capacity of the day, residents with student
 rooms, reports without the crew's and without duplicates, working days, rainy days). Select from
-them; never compute those rules again from the raw tables.
+them; never compute those rules again from the raw tables. A rule no model applies (such as inside
+the ring) you apply in the answers.
 
 What the models leave to you, in the answers:
 - A time window: "tussen 7 en 19 uur" = hour_of_day 7 to 18; "13 tot 17 uur" = 13 to 16.

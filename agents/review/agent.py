@@ -6,7 +6,7 @@ from factory.agent import base_agent
 from factory.contracts import json_schema
 
 HERE = Path(__file__).parent
-RULES = HERE.parent / "leuven-rules.md"  # the city's rules from the interviews, shared by every station
+RULES = HERE.parent / "rules.md"  # the city's rules from the interviews, shared by every station
 
 # The message the agent gets. Yours to change, as long as the agent ends up writing output/review.json.
 TASK = f"""Review the answers in output/answers.json and the code in output/ that produced them,
