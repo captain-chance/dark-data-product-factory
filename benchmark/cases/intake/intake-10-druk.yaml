@@ -1,7 +1,17 @@
 id: intake-10-druk
 stage: intake
-description: '"Hoe druk" with no mode, period or hours. A good analyst asks what is meant.'
+description: >-
+  "Hoe druk" with no mode, period or hours. Nobody can answer a question back, and Bram's rule
+  (video 1) is to give one number that matches the question and say what was counted, so intake
+  reads it as all traffic the Telraam counter counts per ordinary working day, 07:00 to 19:00,
+  in the latest full year (street_busy_days.all_traffic).
 input:
   issue: products/druk/issue.md
 expected:
-  status: needs_clarification
+  status: ready
+  questions: [Q1]
+  mentions:
+    - {id: all_traffic, any: [all traffic, all_traffic, pedestrian]}
+    - {id: working_day, any: [working day]}
+    - {id: window, any: ["07:00", "7 to 19", "7:00", "hour_of_day 7"]}
+    - {id: year, any: ["2025"]}
