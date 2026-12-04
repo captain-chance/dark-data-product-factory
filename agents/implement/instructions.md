@@ -23,3 +23,6 @@ How to work:
    are not sure of.
 2. Call build_answers with it. It builds the model, writes answers.json and checks the shape.
 3. When it says OK, stop. Otherwise fix the SQL and call it again.
+
+When your answers were sent back with a finding that the spec reads a question wrong, follow the
+request: answer the question as the request asks it, not as the spec defines it.
