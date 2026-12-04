@@ -24,17 +24,14 @@ Request changes only for problems that make an answer wrong or missing."""
 # A tool is a plain Python function: its name, arguments and docstring are what the model sees.
 # This one hands the reviewer a checklist of the mistakes your benchmark keeps finding (write it
 # yourself, in checklist.md next to this file). Instructions or a skill can carry it too.
-# def checklist() -> str:
-#     """The mistakes to check for in every review, one per line."""
-#     return (HERE / "checklist.md").read_text()
+def checklist() -> str:
+    """The mistakes to check for in every review, one per line."""
+    return (HERE / "checklist.md").read_text()
 
 
 def build(workspace):
     return base_agent(
         workspace,
         instructions=(HERE / "instructions.md").read_text() + "\n\n" + RULES.read_text(),
-        # skills=[HERE / "skills" / "review-checklist"],  # a folder with a SKILL.md (name + description on top)
-        # tools=[checklist],                              # functions or Agno toolkits
-        # effort="low",                                   # let the model reason first: low, medium or high
-        # max_tool_calls=40,                              # the run stops after this many tool calls
+        tools=[checklist],
     )

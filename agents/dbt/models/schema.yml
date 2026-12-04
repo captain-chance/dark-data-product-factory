@@ -209,6 +209,11 @@ models:
       - name: is_neighbourhood
         description: False for the ZZZZ sector (people Statbel could not place).
         data_tests: [not_null]
+      - name: is_inside_ring
+        description: >
+          True for sectors inside the Leuven ring road (deelgemeente Leuven, 24062A…) except
+          Station (A17) and Kareelveld/Galgeberg (A61). ZZZZ is neither inside nor outside.
+        data_tests: [not_null]
 
   - name: cars_by_sector
     description: >
@@ -227,6 +232,14 @@ models:
       - name: cars
         description: Cars of those households.
         data_tests: [not_null, non_negative]
+      - name: is_inside_ring
+        description: >
+          True for sectors inside the Leuven ring road (deelgemeente Leuven, 24062A…) except
+          Station (A17) and Kareelveld/Galgeberg (A61). ZZZZ is neither inside nor outside.
+        data_tests: [not_null]
+      - name: is_locatable
+        description: False for the ZZZZ sector.
+        data_tests: [not_null]
 
   - name: resident_reports
     description: >
