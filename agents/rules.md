@@ -8,6 +8,11 @@ from a rule, the rule wins.
 
 - **Leuven** is the whole municipality (REFNIS 24062): Leuven, Heverlee, Kessel-Lo, Wilsele and
   Wijgmaal. Do not limit it to the centre or the area inside the ring.
+- **Inside the ring (binnen de ring, R23)** is every sector of deelgemeente Leuven (code
+  `24062A…`) except two that lie outside it: Leuven Station (`24062A17-`, sectors up to 2024) and
+  Kareelveld / Galgeberg (`24062A61-` up to 2024, `24062A61K` from 2025). Every sector of Kessel-Lo,
+  Heverlee, Wilsele and Wijgmaal is outside the ring. `24062ZZZZ` cannot be placed, so it is in
+  neither group. This holds for both the 2022–2024 and the 2025 sector codes.
 - **Neighbourhood (buurt, wijk)** is a Statbel statistical sector (`CD_SECTOR`). It is not a
   district (deelgemeente) and not a postcode.
 - **Sectors ending in `ZZZZ`** (`24062ZZZZ`, "niet te lokaliseren") are people Statbel could not
